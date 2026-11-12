@@ -14,7 +14,7 @@ client = OpenAI(
 problems = get_human_eval_plus() 
 limit = int(sys.argv[1]) if len(sys.argv) > 1 else 5
 
-out = Path("runs") / f"{MODEL.replace(':', '_')}_humaneval_raw.json1"		#2. jsonl με L
+out = Path("runs") / f"{MODEL.replace(':', '_')}_humaneval_raw.jsonl"		#2. jsonl με L
 out.parent.mkdir(exist_ok=True)
 
 # 3. το παλιό «message = (... first[...])» φεύγει από εδώ, πάει μέσα στο loop
@@ -48,4 +48,5 @@ with out.open("w") as f:                                   # άνοιξε το �
             "completion_tokens": chat_completion.usage.completion_tokens,
         }
         f.write(json.dumps(rec, ensure_ascii=False) + "\n")   # μία γραμμή JSON ανά πρόβλημα
+        f.flush()
         print(task_id, rec["seconds"], "s", rec["completion_tokens"], "tokens")        
