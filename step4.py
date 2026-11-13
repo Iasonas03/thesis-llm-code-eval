@@ -25,19 +25,25 @@ with out.open("w") as f:                                   # άνοιξε το �
 
         message = (
             "Please provide a self-contained Python script that solves the following problem "
-            "in a markdown code block:\n```\n" + problem["prompt"].strip() + "\n```\n"
+            "in a markdown code block:" + f"\n```python\n{problem['prompt'].strip()}\n```"
         )
 
         t0 = time.time()
         chat_completion = client.chat.completions.create(
             messages=[
                 {
+                    'role': 'system',
+                    'content': "You are a helpful assistant good at coding.",
+                },
+                {
                     'role': 'user',
                     'content': message,
-                }
+                },
             ],
-            model= MODEL,
+            model = MODEL,
             temperature = 0,    # ← greedy
+            max_tokens = 768,
+            top_p = 0.95,
         )
 
         rec = {
