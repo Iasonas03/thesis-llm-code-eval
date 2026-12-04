@@ -16,17 +16,30 @@ def extract_code(raw: str, entry_point: str) -> tuple[str, str]:
 
     # 4. Πολλά blocks → αυτό που έχει τη συνάρτηση
     else:
-        code, status = blocks[0], "multi_block"      # προεπιλογή: το πρώτο
+        code, status = blocks[0], "multi_block"
         for b in blocks:
             if f"def {entry_point}" in b:
                 code = b
                 break
 
-    # 5. Έλεγχος: υπάρχει η συνάρτηση που ζητήθηκε;
+    # 5. ΝΕΟ: η γλώσσα σε δική της γραμμή ("```\npython\n") → τη βγάζουμε
+    first, _, rest = code.partition("\n")
+    if first.strip().lower() in ("python", "py", "python3") and rest:
+        code = rest
+        status = "lang_line"
+
+    # 6. Υπάρχει η συνάρτηση που ζητήθηκε;
     if f"def {entry_point}" not in code:
         status = "missing_entry_point"
 
+    # 7. ΝΕΟ: είναι έγκυρη Python;
+    try:
+        compile(code, "<solution>", "exec")
+    except SyntaxError:
+        status = "syntax_error"
+
     return code, status
+
 
 if __name__ == "__main__":
     import json
