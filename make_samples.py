@@ -1,16 +1,22 @@
-import json                                   # το ίδιο με step4.py
+import json, sys, argparse                                  # το ίδιο με step4.py
 from collections import Counter               # Python docs: collections.Counter
 from pathlib import Path                      # το ίδιο με step4.py
-from evalplus.data import get_human_eval_plus # το ίδιο με step2.py
+from evalplus.data import get_human_eval_plus, get_mbpp_plus     # το ίδιο με step2.py
 from parse import extract_code                # η ΔΙΚΗ σου συνάρτηση από το parse.py
 
-MODEL = "qwen2.5-coder:1.5b"
+ap = argparse.ArgumentParser()
+ap.add_argument("--model",   default="qwen2.5-coder:1.5b")
+ap.add_argument("--dataset", default="humaneval", choices=["humaneval", "mbpp"])
+args = ap.parse_args()
+
+MODEL   = args.model
+DATASET = args.dataset
 name = MODEL.replace(":", "_")                # το ίδιο κόλπο με το step4.py (χωρίς «:»)
 
-raw_path = Path("runs") / f"{name}_humaneval_raw.jsonl"       # ό,τι έγραψε το step4.py
-out_path = Path("runs") / f"{name}_humaneval_samples.jsonl"   # αυτό που θα διαβάσει το EvalPlus
+raw_path = Path("runs") / f"{name}_{DATASET}_raw.jsonl"        # ⬅️ {DATASET} αντί για humaneval
+out_path = Path("runs") / f"{name}_{DATASET}_samples.jsonl"    # ⬅️ {DATASET} αντί για humaneval
 
-problems = get_human_eval_plus()              # για το entry_point κάθε προβλήματος
+problems = get_human_eval_plus() if DATASET == "humaneval" else get_mbpp_plus()   # ⬅️
 counts = Counter()                            # μετρητής: πόσες φορές βγήκε κάθε status
 
 with open(raw_path) as fin, open(out_path, "w") as fout:

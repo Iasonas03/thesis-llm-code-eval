@@ -1,20 +1,26 @@
 from openai import OpenAI
-from evalplus.data import get_human_eval_plus
-import json, sys, time
+from evalplus.data import get_human_eval_plus, get_mbpp_plus
+import json, time, argparse
 from pathlib import Path
 
-MODEL = "qwen2.5-coder:1.5b"                     #1. ορίζουμε το MODEL
+ap = argparse.ArgumentParser()
+ap.add_argument("--model",   default="qwen2.5-coder:1.5b")
+ap.add_argument("--dataset", default="humaneval", choices=["humaneval", "mbpp"])
+ap.add_argument("--limit",   type=int, default=None)
+args = ap.parse_args()
+
+MODEL   = args.model
+DATASET = args.dataset
 
 client = OpenAI(
     base_url='http://localhost:11434/v1/',
     api_key='ollama',  # required but ignored
 )
 
-# 1. Πρώτα το πρόβλημα
-problems = get_human_eval_plus() 
-limit = int(sys.argv[1]) if len(sys.argv) > 1 else 5
+problems = get_human_eval_plus() if DATASET == "humaneval" else get_mbpp_plus()
+limit = args.limit or len(problems)
 
-out = Path("runs") / f"{MODEL.replace(':', '_')}_humaneval_raw.jsonl"		#2. jsonl με L
+out = Path("runs") / f"{MODEL.replace(':', '_')}_{DATASET}_raw.jsonl"
 out.parent.mkdir(exist_ok=True)
 
 # 3. το παλιό «message = (... first[...])» φεύγει από εδώ, πάει μέσα στο loop
