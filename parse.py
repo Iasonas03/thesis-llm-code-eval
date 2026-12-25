@@ -1,6 +1,6 @@
 import re
 
-def extract_code(raw: str, entry_point: str) -> tuple[str, str]:
+def extract_code(raw: str, entry_point: str | None = None) -> tuple[str, str]:
     # επιστρέφει (κώδικας, status)
 
     # 1. Βρες όλα τα code blocks
@@ -16,11 +16,12 @@ def extract_code(raw: str, entry_point: str) -> tuple[str, str]:
 
     # 4. Πολλά blocks → αυτό που έχει τη συνάρτηση
     else:
-        code, status = blocks[0], "multi_block"
-        for b in blocks:
-            if f"def {entry_point}" in b:
-                code = b
-                break
+        code, status = (blocks[0] if entry_point else blocks[-1]), "multi_block"
+        if entry_point:
+            for b in blocks:
+                if f"def {entry_point}" in b:
+                    code = b
+                    break
 
     # 5. ΝΕΟ: η γλώσσα σε δική της γραμμή ("```\npython\n") → τη βγάζουμε
     first, _, rest = code.partition("\n")
@@ -29,7 +30,7 @@ def extract_code(raw: str, entry_point: str) -> tuple[str, str]:
         status = "lang_line"
 
     # 6. Υπάρχει η συνάρτηση που ζητήθηκε;
-    if f"def {entry_point}" not in code:
+    if entry_point and f"def {entry_point}" not in code:
         status = "missing_entry_point"
 
     # 7. ΝΕΟ: είναι έγκυρη Python;
