@@ -29,3 +29,12 @@ for key in ("easy", "medium", "hard", "atcoder", "leetcode", "ALL"):
         p, n = by_group[key]
         print(f"{key:10s} {p:3d}/{n:3d} = {100*p/n:5.1f}%")
 print("αποτυχίες:", dict(errors))
+
+# --- από το raw: degeneration και template echo ---
+raw_path = f"runs/{name}_lcb_{args.release}_raw.jsonl"
+raws = [json.loads(l) for l in open(raw_path)]
+truncated = [r["question_id"] for r in raws if r["completion_tokens"] >= 2000]
+echo = [r["question_id"] for r in raws
+        if r["raw"].strip().replace("```python", "").replace("```", "").strip() == "# YOUR CODE HERE"]
+print(f"κομμένα στα 2000 (degeneration): {len(truncated)}", truncated)
+print(f"template echo: {len(echo)}", echo)
